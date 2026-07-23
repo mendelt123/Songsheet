@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gan Yisroel Song Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Assistant:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&family=David+Libre:wght@400;500;700&family=Rubik:wght@400;500;700&family=Merriweather:wght@400;700&family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.7.0/mammoth.browser.min.js"></script>
+<script src="songs-data.js"></script>
+<style>
+  :root{
+    --cream:#F7F1E1;
+    --parchment:#EFE6CC;
+    --ink:#2C2440;
+    --ink-soft:#4A4160;
+    --gold:#B8923F;
+    --gold-light:#DCC17D;
+    --line:#D8CBA0;
+    --card:#FFFDF6;
+    --shadow: 0 2px 10px rgba(44,36,64,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Assistant', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--gold-light);}
+
+  /* ---------- Header ---------- */
+  header.top{
+    padding: 36px 24px 28px;
+    text-align:center;
+    border-bottom: 2px solid var(--line);
+    background:
+      radial-gradient(ellipse at top, rgba(184,146,63,0.08), transparent 60%),
+      var(--cream);
+  }
+  .bh{
+    font-family:'David Libre', serif;
+    font-size: 18px;
+    color: var(--gold);
+    letter-spacing:2px;
+    margin-bottom:6px;
+  }
+  h1.hero{
+    font-family:'Frank Ruhl Libre', serif;
+    font-weight:900;
+    font-size: clamp(28px, 5vw, 44px);
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+  .hero-sub{
+    font-size:15px;
+    color:var(--ink-soft);
+    margin-bottom:26px;
+    letter-spacing:0.3px;
+  }
+  .search-wrap{
+    max-width:640px;
+    margin:0 auto;
+    position:relative;
+  }
+  #searchInput{
+    width:100%;
+    padding:16px 20px 16px 50px;
+    font-size:17px;
+    border-radius:999px;
+    border:2px solid var(--line);
+    background:var(--card);
+    color:var(--ink);
+    font-family:'Assistant',sans-serif;
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  #searchInput:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 4px rgba(184,146,63,0.15);
+  }
+  .search-icon{
+    position:absolute;
+    left:20px; top:50%;
+    transform:translateY(-50%);
+    width:18px;height:18px;
+    color:var(--gold);
+    pointer-events:none;
+  }
+  .search-count{
+    margin-top:10px;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:0;
+    max-width:1400px;
+    margin:0 auto;
+    align-items:start;
+  }
+  @media (max-width: 900px){
+    .layout{grid-template-columns: 1fr;}
+    .sidebar{position:static !important; order:-1;}
+  }
+
+  /* ---------- Results ---------- */
+  main.results{
+    padding: 28px 24px 80px;
+  }
+  .results-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+    gap:14px;
+  }
+  .song-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+    box-shadow:var(--shadow);
+    cursor:pointer;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .song-card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 18px rgba(44,36,64,0.12);
+  }
+  .song-card h3{
+    font-family:'Frank Ruhl Libre', serif;
+    font-size:18px;
+    margin:0 0 6px;
+    color:var(--ink);
+    line-height:1.3;
+  }
+  .song-card .snippet{
+    font-size:13px;
+    color:var(--ink-soft);
+    line-height:1.5;
+    max-height:3em;
+    overflow:hidden;
+  }
+  mark{
+    background:var(--gold-light);
+    color:var(--ink);
+    border-radius:2px;
+    padding:0 1px;
+  }
+  .card-actions{
+    margin-top:12px;
+    display:flex;
+    gap:8px;
+  }
+  .btn{
+    font-family:'Assistant',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    border:none;
+    border-radius:7px;
+    padding:8px 12px;
+    cursor:pointer;
+    transition:background .12s, transform .08s;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-gold{background:var(--gold); color:#fff;}
+  .btn-gold:hover{background:#a67f33;}
+  .btn-outline{background:transparent; border:1.5px solid var(--line); color:var(--ink-soft);}
+  .btn-outline:hover{border-color:var(--gold); color:var(--gold);}
+  .btn-added{background:#7A8A5C; color:#fff; cursor:default;}
+
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- Modal (song detail / add song) ---------- */
+  .modal-backdrop{
+    position:fixed; inset:0;
+    background:rgba(44,36,64,0.45);
+    display:none;
+    align-items:center; justify-content:center;
+    z-index:1000;
+    padding:20px;
+  }
+  .modal-backdrop.open{display:flex;}
+  .modal{
+    background:var(--card);
+    border-radius:14px;
+    max-width:600px;
+    width:100%;
+    max-height:85vh;
+    overflow-y:auto;
+    padding:28px 30px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  }
+  .modal h2{
+    font-family:'Frank Ruhl Libre',serif;
+    margin-top:0;
+  }
+  .modal .lyrics-preview{
+    white-space:pre-wrap;
+    font-size:15px;
+    line-height:1.7;
+    color:var(--ink);
+    border-top:1px solid var(--line);
+    padding-top:14px;
+    margin-top:10px;
+  }
+  .modal-close{
+    float:right;
+    background:none; border:none;
+    font-size:20px; cursor:pointer;
+    color:var(--ink-soft);
+  }
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .field input[type=text], .field textarea, .field select{
+    width:100%;
+    padding:10px 12px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    font-family:'Assistant',sans-serif;
+    font-size:14px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .field textarea{min-height:180px; font-family:'Assistant',sans-serif; white-space:pre-wrap;}
+
+  /* ---------- Sidebar / Songsheet builder ---------- */
+  .sidebar{
+    background:var(--parchment);
+    border-left:2px solid var(--line);
+    padding:24px 20px 40px;
+    min-height:100vh;
+    position:sticky;
+    top:0;
+  }
+  .sidebar h2{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:20px;
+    margin:0 0 4px;
+  }
+  .sidebar .count-tag{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-bottom:16px;
+  }
+  .sheet-list{
+    list-style:none; padding:0; margin:0 0 20px;
+    display:flex; flex-direction:column; gap:8px;
+    max-height:280px;
+    overflow-y:auto;
+  }
+  .sheet-item{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:9px 10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+  }
+  .sheet-item .title{
+    flex:1;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .sheet-item button{
+    background:none; border:none; cursor:pointer;
+    font-size:14px; color:var(--ink-soft);
+    padding:2px 4px;
+    line-height:1;
+  }
+  .sheet-item button:hover{color:var(--gold);}
+  .sheet-empty{
+    font-size:13px;
+    color:var(--ink-soft);
+    font-style:italic;
+    padding:14px 0;
+  }
+  .sidebar .field label{color:var(--ink-soft);}
+  .logo-row{display:flex; gap:10px;}
+  .logo-row .field{flex:1;}
+  .logo-upload{
+    border:1.5px dashed var(--line);
+    border-radius:8px;
+    padding:14px 8px;
+    text-align:center;
+    font-size:12px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    background:#fff;
+    position:relative;
+    overflow:hidden;
+  }
+  .logo-upload img{max-width:100%; max-height:50px; margin-top:4px;}
+  .logo-upload input{position:absolute; inset:0; opacity:0; cursor:pointer;}
+  .develop-btn{
+    width:100%;
+    padding:14px;
+    font-size:15px;
+    margin-top:10px;
+  }
+  .add-song-btn{
+    width:100%;
+    margin-bottom:18px;
+    background:transparent;
+    border:1.5px solid var(--gold);
+    color:var(--gold);
+  }
+  .add-song-btn:hover{background:var(--gold); color:#fff;}
+
+  /* ---------- Songsheet preview (paginated, fully editable canvas) ---------- */
+  #sheetModalBackdrop .modal{max-width:900px; background:var(--parchment);}
+  .export-bar{
+    display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;
+  }
+  .editor-toolbar{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:var(--card); border:1px solid var(--line); border-radius:8px;
+    padding:10px 14px; margin-bottom:18px; font-size:13px; color:var(--ink-soft);
+  }
+  .editor-toolbar .grp{display:flex; align-items:center; gap:6px;}
+  .editor-toolbar button.mini{
+    border:1.5px solid var(--line); background:#fff; border-radius:6px;
+    width:26px; height:26px; cursor:pointer; font-size:14px; color:var(--ink);
+  }
+  .editor-toolbar button.mini:hover{border-color:var(--gold); color:var(--gold);}
+  .editor-hint{font-style:italic; color:var(--ink-soft);}
+
+  #songsheetPreview{
+    display:flex; flex-direction:column; align-items:center; gap:24px;
+  }
+  .a4-page{
+    background:#fff;
+    box-shadow:0 4px 18px rgba(44,36,64,0.22);
+    box-sizing:border-box;
+    position:relative;
+    overflow:hidden;
+  }
+  .canvas-el{
+    position:absolute;
+    cursor:move;
+    user-select:none;
+  }
+  .canvas-el.logo-box img{
+    width:100%; height:100%; object-fit:contain; display:block; pointer-events:none;
+  }
+  .canvas-el .del-btn{
+    position:absolute; top:-10px; left:-10px;
+    width:18px; height:18px; border-radius:50%;
+    background:#a33; color:#fff; border:2px solid #fff;
+    font-size:11px; line-height:14px; text-align:center;
+    cursor:pointer; display:none;
+  }
+  .canvas-el:hover .del-btn{display:block;}
+  .resize-handle{
+    position:absolute;
+    right:-6px; bottom:-6px;
+    width:14px; height:14px;
+    background:var(--gold);
+    border:2px solid #fff;
+    border-radius:50%;
+    cursor:nwse-resize;
+    display:none;
+  }
+  .canvas-el:hover .resize-handle{display:block;}
+  .canvas-el.bh-box, .canvas-el.title-box{
+    text-align:center;
+    outline:none;
+    padding:4px 8px;
+    white-space:nowrap;
+  }
+  .canvas-el.title-box{font-weight:700; line-height:1.25;}
+  .canvas-el.bh-box:focus, .canvas-el.title-box:focus, .song-box .body:focus, .song-box .num-title:focus{
+    background:rgba(184,146,63,0.08);
+    box-shadow:0 0 0 2px var(--gold-light);
+    border-radius:4px;
+  }
+  .song-box{
+    position:absolute;
+  }
+  .song-box .num-title{
+    font-weight:700;
+    margin-bottom:4px;
+    outline:none;
+  }
+  .song-box .body{
+    white-space:pre-wrap;
+    line-height:1.55;
+    outline:none;
+  }
+  .song-box .drag-strip{
+    position:absolute;
+    left:-14px; top:0; bottom:0; width:14px;
+    cursor:move;
+    border-radius:4px;
+  }
+  .song-box:hover .drag-strip{background:rgba(184,146,63,0.15);}
+  .page-number{
+    position:absolute;
+    bottom:10px; right:16px;
+    font-size:11px;
+    color:#999;
+  }
+
+  @media print{
+    body *{visibility:hidden;}
+    #songsheetPreview, #songsheetPreview *{visibility:visible;}
+    #songsheetPreview{
+      position:absolute; left:0; top:0; width:100%;
+      gap:0;
+    }
+    .a4-page{
+      box-shadow:none;
+      page-break-after:always;
+      margin:0 auto;
+    }
+    .resize-handle, .del-btn, .drag-strip{display:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="bh">ב"ה</div>
+  <h1 class="hero">Gan Yisroel Song Archive</h1>
+  <div class="hero-sub">Search decades of camp songs by title or lyric — build a songsheet in minutes</div>
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" placeholder="Start typing a title or any word from a song…" autocomplete="off">
+    <div class="search-count" id="searchCount"></div>
+  </div>
+</header>
+
+<div class="layout">
+  <main class="results">
+    <div class="results-grid" id="resultsGrid"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">No songs matched. Try a different word, or add it yourself with the "Add a song" button.</div>
+  </main>
+
+  <aside class="sidebar">
+    <button class="btn add-song-btn" onclick="openAddSongModal()">+ Add a song</button>
+
+    <h2>Your Songsheet</h2>
+    <div class="count-tag" id="sheetCountTag">0 songs added</div>
+    <ul class="sheet-list" id="sheetList"></ul>
+
+    <div class="field">
+      <label for="sheetTitle">Songsheet title</label>
+      <input type="text" id="sheetTitle" placeholder="e.g. Third Shabbos Day of Machane">
+    </div>
+
+    <div class="field">
+      <label for="titleSizeRange">Title size (<span id="titleSizeVal">28</span>px)</label>
+      <input type="range" id="titleSizeRange" min="14" max="60" value="28" style="width:100%;">
+    </div>
+
+    <div class="field">
+      <label for="titleFontSelect">Title font</label>
+      <select id="titleFontSelect">
+        <option value="'Frank Ruhl Libre', serif">Frank Ruhl Libre</option>
+        <option value="'Playfair Display', serif">Playfair Display</option>
+        <option value="'Merriweather', serif">Merriweather</option>
+        <option value="'EB Garamond', serif">EB Garamond</option>
+        <option value="'David Libre', serif">David Libre (Hebrew)</option>
+        <option value="'Rubik', sans-serif">Rubik</option>
+        <option value="'Assistant', sans-serif">Assistant</option>
+        <option value="Georgia, serif">Georgia</option>
+        <option value="Arial, sans-serif">Arial</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="bodyFontSelect">Song text font</label>
+      <select id="bodyFontSelect">
+        <option value="'Assistant', sans-serif">Assistant</option>
+        <option value="'Frank Ruhl Libre', serif">Frank Ruhl Libre</option>
+        <option value="'Merriweather', serif">Merriweather</option>
+        <option value="'EB Garamond', serif">EB Garamond</option>
+        <option value="'David Libre', serif">David Libre (Hebrew)</option>
+        <option value="'Rubik', sans-serif">Rubik</option>
+        <option value="Georgia, serif">Georgia</option>
+        <option value="Arial, sans-serif">Arial</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="bodySizeRange">Song text size (<span id="bodySizeVal">13.5</span>px)</label>
+      <input type="range" id="bodySizeRange" min="9" max="22" step="0.5" value="13.5" style="width:100%;">
+    </div>
+
+    <div class="field">
+      <label for="pageSizeSelect">Page size</label>
+      <select id="pageSizeSelect" onchange="onPageSizeChange()">
+        <option value="A4">A4 (210 × 297 mm)</option>
+        <option value="Letter">US Letter (8.5 × 11 in)</option>
+        <option value="Legal">US Legal (8.5 × 14 in)</option>
+        <option value="Custom">Custom…</option>
+      </select>
+    </div>
+    <div class="field" id="customSizeRow" style="display:none;">
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label>Width (mm)</label>
+          <input type="text" id="customW" value="210">
+        </div>
+        <div style="flex:1;">
+          <label>Height (mm)</label>
+          <input type="text" id="customH" value="297">
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="marginRange">Margins (<span id="marginVal">1</span>in on all sides)</label>
+      <input type="range" id="marginRange" min="0.25" max="2" step="0.05" value="1" style="width:100%;">
+    </div>
+
+
+    <div class="field">
+      <button class="btn btn-outline" style="width:100%;" onclick="document.getElementById('logoFileInput').click()">+ Add a logo</button>
+      <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="addLogo(event)">
+    </div>
+
+    <button class="btn btn-gold develop-btn" onclick="developSongsheet()">📄 Generate Songsheet →</button>
+    <button class="btn btn-outline develop-btn" style="margin-top:8px;" onclick="copyAllSongs()">📋 Copy All Songs</button>
+  </aside>
+</div>
+
+<!-- Song detail modal -->
+<div class="modal-backdrop" id="detailModalBackdrop" onclick="if(event.target===this) closeDetailModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeDetailModal()">✕</button>
+    <h2 id="detailTitle"></h2>
+    <div class="card-actions">
+      <button class="btn btn-gold" id="detailAddBtn" onclick="addFromDetail()">+ Add to Songsheet</button>
+      <button class="btn btn-outline" onclick="copyLyrics()">Copy lyrics</button>
+    </div>
+    <div class="lyrics-preview" id="detailLyrics"></div>
+  </div>
+</div>
+
+<!-- Add song modal -->
+<div class="modal-backdrop" id="addModalBackdrop" onclick="if(event.target===this) closeAddSongModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAddSongModal()">✕</button>
+    <h2>Add a new song</h2>
+    <div class="field">
+      <label>Upload a file (.txt or .docx) — or just type below</label>
+      <div class="logo-upload" id="songFileUpload" style="padding:16px;">
+        Click to upload a .txt or .docx file
+        <input type="file" accept=".txt,.docx" onchange="handleSongFile(event)">
+      </div>
+      <div id="songFileStatus" style="font-size:12px; color:var(--ink-soft); margin-top:6px;"></div>
+    </div>
+    <div class="field">
+      <label>Title</label>
+      <input type="text" id="newSongTitle">
+    </div>
+    <div class="field">
+      <label>Lyrics</label>
+      <textarea id="newSongLyrics"></textarea>
+    </div>
+    <button class="btn btn-gold" onclick="saveNewSong()">Save song to archive</button>
+  </div>
+</div>
+
+<!-- Songsheet preview / export modal -->
+<div class="modal-backdrop" id="sheetModalBackdrop" onclick="if(event.target===this) closeSheetModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeSheetModal()">✕</button>
+    <h2>Your Songsheet</h2>
+    <div class="export-bar">
+      <button class="btn btn-gold" onclick="exportPDF()">Download PDF</button>
+      <button class="btn btn-gold" onclick="exportWord()">Download Word</button>
+      <button class="btn btn-gold" onclick="exportWebpage()">Download Webpage</button>
+    </div>
+    <div class="editor-toolbar">
+      <div class="grp">
+        <span>Format:</span>
+        <button class="mini" style="font-weight:700;" onmousedown="event.preventDefault()" onclick="formatText('bold')">B</button>
+        <button class="mini" style="font-style:italic;" onmousedown="event.preventDefault()" onclick="formatText('italic')">I</button>
+        <button class="mini" style="text-decoration:underline;" onmousedown="event.preventDefault()" onclick="formatText('underline')">U</button>
+      </div>
+      <div class="grp">
+        <span>Title size:</span>
+        <button class="mini" onclick="nudgeTitleSize(-2)">−</button>
+        <button class="mini" onclick="nudgeTitleSize(2)">+</button>
+      </div>
+      <button class="btn btn-outline" style="font-size:12px;" onclick="developSongsheet()">↻ Regenerate Layout</button>
+      <span class="editor-hint">Drag anything — the ב״ה, the title, a logo, or any song — to move it. Drag a gold dot to resize a logo. Select text and use B/I/U to format it. Click text to edit.</span>
+    </div>
+    <div id="songsheetPreview"></div>
+  </div>
+</div>
+
+<script>
+// ---------------- State ----------------
+let songs = (typeof SONGS_DATA !== 'undefined') ? SONGS_DATA.slice() : [];
+let nextId = songs.length ? Math.max(...songs.map(s=>s.id)) + 1 : 1;
+let mySheet = []; // array of song objects, in order
+let currentDetailSong = null;
+
+let titleFontSize = 28;
+let bodyFontSize = 13.5;
+let marginIn = 1; // inches, all four sides
+let logos = []; // {id, data, left, top, width}
+let nextLogoId = 1;
+let bhBox = null;    // {left, top} — null until first render, then persists across regenerate
+let titleBoxPos = null; // {left, top, width} — same idea
+
+const PAGE_SIZES = { A4: {w:210,h:297}, Letter: {w:215.9,h:279.4}, Legal: {w:215.9,h:355.6} };
+const MM_TO_PX = 96/25.4;
+
+function currentPageSizeMM(){
+  const sel = document.getElementById('pageSizeSelect').value;
+  if(sel === 'Custom'){
+    const w = parseFloat(document.getElementById('customW').value) || 210;
+    const h = parseFloat(document.getElementById('customH').value) || 297;
+    return {w,h};
+  }
+  return PAGE_SIZES[sel];
+}
+function onPageSizeChange(){
+  document.getElementById('customSizeRow').style.display =
+    document.getElementById('pageSizeSelect').value === 'Custom' ? 'block' : 'none';
+}
+
+// Song lyrics in the archive have a blank line after every single line.
+// Collapse that down so copied/printed text reads like a normal paragraph.
+function tightenLyrics(lyrics){
+  return lyrics.replace(/\r\n/g,'\n').replace(/\n{2,}/g,'\n').trim();
+}
+
+const titleSizeRange = document.getElementById('titleSizeRange');
+const titleSizeVal = document.getElementById('titleSizeVal');
+titleSizeRange.addEventListener('input', () => {
+  titleFontSize = parseInt(titleSizeRange.value, 10);
+  titleSizeVal.textContent = titleFontSize;
+  const t = document.querySelector('#songsheetPreview .title-box');
+  if(t) t.style.fontSize = titleFontSize + 'px';
+});
+
+const bodySizeRange = document.getElementById('bodySizeRange');
+const bodySizeVal = document.getElementById('bodySizeVal');
+bodySizeRange.addEventListener('input', () => {
+  bodyFontSize = parseFloat(bodySizeRange.value);
+  bodySizeVal.textContent = bodyFontSize;
+  document.querySelectorAll('#songsheetPreview .song-box .body').forEach(b => b.style.fontSize = bodyFontSize + 'px');
+});
+
+const marginRange = document.getElementById('marginRange');
+const marginVal = document.getElementById('marginVal');
+marginRange.addEventListener('input', () => {
+  marginIn = parseFloat(marginRange.value);
+  marginVal.textContent = marginIn;
+});
+
+// Bold / Italic / Underline for the selected text inside any editable box
+function formatText(cmd){
+  document.execCommand(cmd, false, null);
+}
+
+// ---------------- Search ----------------
+const searchInput = document.getElementById('searchInput');
+const resultsGrid = document.getElementById('resultsGrid');
+const emptyState = document.getElementById('emptyState');
+const searchCount = document.getElementById('searchCount');
+
+function escapeHtml(str){
+  return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+// Punctuation/apostrophe-tolerant search: "thats" matches "that's" and vice versa.
+// We strip apostrophes/hyphens/periods/commas from the query, then build a regex
+// that allows (but doesn't require) one of those characters between every letter —
+// so it matches the text whether or not the punctuation is actually there.
+const NOISE_CHARS = "['’‘\\-.,]";
+function buildFuzzyRegex(q, flags){
+  const stripped = q.replace(new RegExp(NOISE_CHARS, 'g'), '');
+  if(!stripped) return null;
+  const chars = stripped.split('').map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = chars.join('(?:' + NOISE_CHARS + ')?');
+  return new RegExp(pattern, flags);
+}
+function songMatches(song, q){
+  const re = buildFuzzyRegex(q, 'i');
+  if(!re) return false;
+  return re.test(song.title) || re.test(song.lyrics);
+}
+function highlight(text, q){
+  const esc = escapeHtml(text);
+  if(!q) return esc;
+  const re = buildFuzzyRegex(q, 'ig');
+  if(!re) return esc;
+  return esc.replace(re, '<mark>$&</mark>');
+}
+function snippetAround(lyrics, q){
+  const re = buildFuzzyRegex(q, 'i');
+  const idx = re ? lyrics.search(re) : -1;
+  if(idx === -1) return lyrics.slice(0,140);
+  const start = Math.max(0, idx-40);
+  return (start>0?'…':'') + lyrics.slice(start, start+160);
+}
+
+function renderResults(){
+  const q = searchInput.value.trim();
+  let matched;
+  if(!q){
+    matched = songs.slice(0, 60);
+    searchCount.textContent = songs.length + ' songs in the archive — start typing to search';
+  } else {
+    matched = songs.filter(s => songMatches(s, q));
+    searchCount.textContent = matched.length + ' result' + (matched.length===1?'':'s');
+  }
+  resultsGrid.innerHTML = '';
+  emptyState.style.display = matched.length ? 'none' : 'block';
+  matched.slice(0,200).forEach(song => {
+    const card = document.createElement('div');
+    card.className = 'song-card';
+    const inSheet = mySheet.some(s=>s.id===song.id);
+    const tight = tightenLyrics(song.lyrics);
+    const snip = q ? snippetAround(tight, q) : tight.slice(0,140);
+    card.innerHTML = `
+      <h3>${highlight(song.title, q)}</h3>
+      <div class="snippet">${highlight(snip, q)}</div>
+      <div class="card-actions">
+        <button class="btn ${inSheet?'btn-added':'btn-gold'}" onclick="event.stopPropagation(); ${inSheet?'':'addSong('+song.id+')'}">${inSheet?'✓ Added':'+ Add'}</button>
+        <button class="btn btn-outline" onclick="event.stopPropagation(); copyOne(${song.id})">Copy</button>
+      </div>
+    `;
+    card.addEventListener('click', ()=>openDetail(song));
+    resultsGrid.appendChild(card);
+  });
+}
+searchInput.addEventListener('input', renderResults);
+
+// ---------------- Detail modal ----------------
+function openDetail(song){
+  currentDetailSong = song;
+  document.getElementById('detailTitle').textContent = song.title;
+  document.getElementById('detailLyrics').textContent = tightenLyrics(song.lyrics);
+  const inSheet = mySheet.some(s=>s.id===song.id);
+  const btn = document.getElementById('detailAddBtn');
+  btn.textContent = inSheet ? '✓ Added' : '+ Add to Songsheet';
+  btn.className = 'btn ' + (inSheet ? 'btn-added' : 'btn-gold');
+  document.getElementById('detailModalBackdrop').classList.add('open');
+}
+function closeDetailModal(){ document.getElementById('detailModalBackdrop').classList.remove('open'); }
+function addFromDetail(){ if(currentDetailSong){ addSong(currentDetailSong.id); openDetail(currentDetailSong); } }
+function copyLyrics(){ if(currentDetailSong) navigator.clipboard.writeText(currentDetailSong.title + '\n\n' + tightenLyrics(currentDetailSong.lyrics)); }
+function copyOne(id){ const s = songs.find(x=>x.id===id); if(s) navigator.clipboard.writeText(s.title + '\n\n' + tightenLyrics(s.lyrics)); }
+function copyAllSongs(){
+  if(mySheet.length === 0){ alert('Add at least one song to your songsheet first.'); return; }
+  // Google Docs (and most editors) treat every \n in pasted plain text as a new
+  // paragraph, so a single blank line between songs can end up looking like no
+  // gap at all. Two blank lines guarantees a clearly visible gap either way.
+  const text = mySheet.map((s,i) => (i+1) + '. ' + s.title + '\n' + tightenLyrics(s.lyrics)).join('\n\n\n');
+  navigator.clipboard.writeText(text).then(() => {
+    alert('All ' + mySheet.length + ' song' + (mySheet.length===1?'':'s') + ' copied to your clipboard.');
+  }).catch(() => {
+    alert('Could not copy — your browser may be blocking clipboard access.');
+  });
+}
+
+// ---------------- Songsheet cart ----------------
+function addSong(id){
+  const song = songs.find(s=>s.id===id);
+  if(!song || mySheet.some(s=>s.id===id)) return;
+  mySheet.push(song);
+  renderSheetList();
+  renderResults();
+}
+function removeSong(id){
+  mySheet = mySheet.filter(s=>s.id!==id);
+  renderSheetList();
+  renderResults();
+}
+function moveSong(id, dir){
+  const idx = mySheet.findIndex(s=>s.id===id);
+  const newIdx = idx + dir;
+  if(newIdx < 0 || newIdx >= mySheet.length) return;
+  [mySheet[idx], mySheet[newIdx]] = [mySheet[newIdx], mySheet[idx]];
+  renderSheetList();
+}
+function renderSheetList(){
+  const list = document.getElementById('sheetList');
+  document.getElementById('sheetCountTag').textContent = mySheet.length + ' song' + (mySheet.length===1?'':'s') + ' added';
+  if(mySheet.length === 0){
+    list.innerHTML = '<div class="sheet-empty">No songs yet — search above and click "+ Add"</div>';
+    return;
+  }
+  list.innerHTML = '';
+  mySheet.forEach((song, i) => {
+    const li = document.createElement('li');
+    li.className = 'sheet-item';
+    li.innerHTML = `
+      <span class="title">${i+1}. ${escapeHtml(song.title)}</span>
+      <button onclick="moveSong(${song.id},-1)" title="Move up">↑</button>
+      <button onclick="moveSong(${song.id},1)" title="Move down">↓</button>
+      <button onclick="removeSong(${song.id})" title="Remove">✕</button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+// ---------------- Add new song ----------------
+function openAddSongModal(){
+  document.getElementById('newSongTitle').value = '';
+  document.getElementById('newSongLyrics').value = '';
+  document.getElementById('songFileStatus').textContent = '';
+  document.getElementById('addModalBackdrop').classList.add('open');
+}
+function closeAddSongModal(){ document.getElementById('addModalBackdrop').classList.remove('open'); }
+function handleSongFile(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const status = document.getElementById('songFileStatus');
+  const nameNoExt = file.name.replace(/\.(txt|docx)$/i, '');
+  status.textContent = 'Reading ' + file.name + '…';
+
+  if(/\.txt$/i.test(file.name)){
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('newSongLyrics').value = tightenLyrics(e.target.result);
+      if(!document.getElementById('newSongTitle').value) document.getElementById('newSongTitle').value = nameNoExt;
+      status.textContent = '✓ Loaded ' + file.name;
+    };
+    reader.onerror = () => { status.textContent = 'Could not read that file.'; };
+    reader.readAsText(file);
+  } else if(/\.docx$/i.test(file.name)){
+    const reader = new FileReader();
+    reader.onload = e => {
+      mammoth.extractRawText({arrayBuffer: e.target.result}).then(result => {
+        // mammoth.extractRawText reads every paragraph in the whole document, so nothing gets left out —
+        // we just also tighten up the extra blank lines Word tends to add between paragraphs.
+        document.getElementById('newSongLyrics').value = tightenLyrics(result.value);
+        if(!document.getElementById('newSongTitle').value) document.getElementById('newSongTitle').value = nameNoExt;
+        status.textContent = '✓ Loaded ' + file.name;
+      }).catch(err => {
+        status.textContent = 'Could not read that .docx file — try pasting the text instead.';
+      });
+    };
+    reader.onerror = () => { status.textContent = 'Could not read that file.'; };
+    reader.readAsArrayBuffer(file);
+  } else {
+    status.textContent = 'Only .txt and .docx files are supported. For an old .doc file, open it in Word and "Save As" .docx first, or just paste the text in below.';
+  }
+}
+
+function saveNewSong(){
+  const title = document.getElementById('newSongTitle').value.trim();
+  const lyrics = document.getElementById('newSongLyrics').value.trim();
+  if(!title || !lyrics){ alert('Please fill in both title and lyrics.'); return; }
+  const song = { id: nextId++, title, lyrics };
+  songs.unshift(song);
+  closeAddSongModal();
+  searchInput.value = '';
+  renderResults();
+}
+
+// ---------------- Logos (unlimited — click "+ Add a logo" as many times as you want) ----------------
+function addLogo(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    logos.push({ id: nextLogoId++, data: e.target.result, left: 10 + logos.length*20, top: 10, width: 90 });
+    event.target.value = '';
+    if(document.querySelector('#songsheetPreview .a4-page')) developSongsheet();
+  };
+  reader.readAsDataURL(file);
+}
+function removeLogo(id){
+  logos = logos.filter(l => l.id !== id);
+  developSongsheet();
+}
+
+// ---------------- Drag & resize helpers for the songsheet editor ----------------
+// Works on any element: pass the DOM node, a plain object to write left/top into,
+// and (optionally) a container to clamp movement within.
+function makeDraggable(el, boxState, dragHandleEl){
+  const handle = dragHandleEl || el;
+  handle.addEventListener('mousedown', e => {
+    if(e.target.classList.contains('resize-handle') || e.target.classList.contains('del-btn')) return;
+    if(e.target.isContentEditable && document.activeElement === e.target) return; // let text editing clicks through
+    e.preventDefault();
+    const startX = e.clientX, startY = e.clientY;
+    const startLeft = el.offsetLeft, startTop = el.offsetTop;
+    function onMove(e2){
+      const dx = e2.clientX - startX, dy = e2.clientY - startY;
+      const newLeft = startLeft + dx, newTop = startTop + dy;
+      el.style.left = newLeft + 'px';
+      el.style.top = newTop + 'px';
+      boxState.left = newLeft; boxState.top = newTop;
+    }
+    function onUp(){
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    }
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+}
+function makeResizable(el, boxState){
+  const handle = document.createElement('div');
+  handle.className = 'resize-handle';
+  el.appendChild(handle);
+  handle.addEventListener('mousedown', e => {
+    e.stopPropagation(); e.preventDefault();
+    const startX = e.clientX;
+    const startWidth = el.offsetWidth;
+    function onMove(e2){
+      const dx = e2.clientX - startX;
+      const newWidth = Math.max(30, Math.min(500, startWidth + dx));
+      el.style.width = newWidth + 'px';
+      el.style.height = 'auto';
+      boxState.width = newWidth;
+    }
+    function onUp(){
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    }
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+}
+function addDeleteButton(el, onDelete){
+  const btn = document.createElement('div');
+  btn.className = 'del-btn';
+  btn.textContent = '✕';
+  btn.addEventListener('mousedown', e => e.stopPropagation());
+  btn.addEventListener('click', e => { e.stopPropagation(); onDelete(); });
+  el.appendChild(btn);
+}
+function nudgeTitleSize(delta){
+  titleFontSize = Math.max(14, Math.min(60, titleFontSize + delta));
+  titleSizeRange.value = titleFontSize;
+  titleSizeVal.textContent = titleFontSize;
+  const t = document.querySelector('#songsheetPreview .title-box');
+  if(t) t.style.fontSize = titleFontSize + 'px';
+}
+
+// ---------------- Develop songsheet (paginated into real, freely-editable pages) ----------------
+function developSongsheet(){
+  if(mySheet.length === 0){ alert('Add at least one song to your songsheet first.'); return; }
+  const titleFont = document.getElementById('titleFontSelect').value;
+  const bodyFont = document.getElementById('bodyFontSelect').value;
+  const titleText = document.getElementById('sheetTitle').value.trim() || 'Songsheet';
+
+  const sizeMM = currentPageSizeMM();
+  const PAGE_W = Math.round(sizeMM.w * MM_TO_PX), PAGE_H = Math.round(sizeMM.h * MM_TO_PX);
+  const PAGE_PAD = Math.round(marginIn * 96), COL_GAP = 34, HEADER_H = 170, GAP = 22;
+  const contentWidth = PAGE_W - PAGE_PAD*2;
+  const colWidth = (contentWidth - COL_GAP) / 2;
+  const maxColHeightFirst = PAGE_H - PAGE_PAD*2 - HEADER_H;
+  const maxColHeightOther = PAGE_H - PAGE_PAD*2;
+
+  // Inject the correct print page size so "Download PDF" matches what's on screen.
+  let styleTag = document.getElementById('printPageSizeStyle');
+  if(!styleTag){ styleTag = document.createElement('style'); styleTag.id = 'printPageSizeStyle'; document.head.appendChild(styleTag); }
+  styleTag.textContent = '@media print{ @page{ size:' + sizeMM.w + 'mm ' + sizeMM.h + 'mm; margin:0; } }';
+
+  // Assign permanent sequential numbers up front, in sidebar order — this is the source
+  // of truth for numbering, independent of which column/page a song lands in.
+  mySheet.forEach((song, i) => { song._num = i + 1; });
+
+  // Measure each song's real rendered height (in the chosen body font/size) so pages fill up
+  // like an actual document instead of guessing. Wrapped in .song-box so the same CSS
+  // rules that apply on screen also apply here — otherwise the measurement is off.
+  const measure = document.createElement('div');
+  measure.className = 'song-box';
+  measure.style.cssText = 'position:absolute; visibility:hidden; left:-9999px; top:0; width:' + colWidth + 'px; font-family:' + bodyFont + '; font-size:' + bodyFontSize + 'px;';
+  document.body.appendChild(measure);
+  const heights = mySheet.map(song => {
+    measure.innerHTML = '<div class="num-title">' + song._num + '. ' + escapeHtml(song.title) + '</div><div class="body">' + escapeHtml(tightenLyrics(song.lyrics)) + '</div>';
+    return measure.offsetHeight;
+  });
+  document.body.removeChild(measure);
+
+  // Greedy two-column bin-packing across as many pages as needed, tracking exact
+  // x/y coordinates for each song so it can be rendered as a freely-draggable box.
+  const pages = [];
+  let page = { first: true, items: [], h1: 0, h2: 0 };
+  let maxH = maxColHeightFirst;
+  function startNewPage(){
+    pages.push(page);
+    page = { first: false, items: [], h1: 0, h2: 0 };
+    maxH = maxColHeightOther;
+  }
+  mySheet.forEach((song, i) => {
+    const h = heights[i];
+    const fits1 = page.h1 === 0 || page.h1 + h + GAP <= maxH;
+    const fits2 = page.h2 === 0 || page.h2 + h + GAP <= maxH;
+    const preferCol1 = page.h1 <= page.h2;
+    let col;
+    if(preferCol1 && fits1) col = 1;
+    else if(!preferCol1 && fits2) col = 2;
+    else if(fits1) col = 1;
+    else if(fits2) col = 2;
+    else { startNewPage(); col = 1; }
+
+    const top = (page.first ? HEADER_H : 0) + (col===1 ? page.h1 : page.h2);
+    const left = col===1 ? 0 : (colWidth + COL_GAP);
+    page.items.push({ song, top, left, h });
+    if(col===1) page.h1 += h + GAP; else page.h2 += h + GAP;
+  });
+  pages.push(page);
+
+  const preview = document.getElementById('songsheetPreview');
+  preview.innerHTML = '';
+
+  pages.forEach((pg, idx) => {
+    const pageEl = document.createElement('div');
+    pageEl.className = 'a4-page';
+    pageEl.style.width = PAGE_W + 'px';
+    pageEl.style.height = PAGE_H + 'px';
+    pageEl.style.padding = PAGE_PAD + 'px';
+
+    if(pg.first){
+      if(!bhBox) bhBox = { left: contentWidth/2 - 20, top: 0 };
+      if(!titleBoxPos) titleBoxPos = { left: 100, top: 26, width: contentWidth - 200 };
+
+      const bh = document.createElement('div');
+      bh.className = 'canvas-el bh-box';
+      bh.contentEditable = 'true';
+      bh.style.left = bhBox.left + 'px';
+      bh.style.top = bhBox.top + 'px';
+      bh.style.fontFamily = "'David Libre', serif";
+      bh.style.fontSize = '16px';
+      bh.textContent = 'ב"ה';
+      pageEl.appendChild(bh);
+      makeDraggable(bh, bhBox);
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'canvas-el title-box';
+      titleEl.contentEditable = 'true';
+      titleEl.style.left = titleBoxPos.left + 'px';
+      titleEl.style.top = titleBoxPos.top + 'px';
+      titleEl.style.width = titleBoxPos.width + 'px';
+      titleEl.style.fontSize = titleFontSize + 'px';
+      titleEl.style.fontFamily = titleFont;
+      titleEl.textContent = titleText;
+      pageEl.appendChild(titleEl);
+      makeDraggable(titleEl, titleBoxPos);
+
+      logos.forEach(logo => {
+        const box = document.createElement('div');
+        box.className = 'canvas-el logo-box';
+        box.style.left = logo.left + 'px';
+        box.style.top = logo.top + 'px';
+        box.style.width = logo.width + 'px';
+        box.innerHTML = '<img src="' + logo.data + '">';
+        pageEl.appendChild(box);
+        makeDraggable(box, logo);
+        makeResizable(box, logo);
+        addDeleteButton(box, () => removeLogo(logo.id));
+      });
+    }
+
+    pg.items.forEach(({song, top, left, h}) => {
+      const box = document.createElement('div');
+      box.className = 'song-box canvas-el';
+      box.style.left = left + 'px';
+      box.style.top = top + 'px';
+      box.style.width = colWidth + 'px';
+      box.style.fontFamily = bodyFont;
+      box.style.fontSize = bodyFontSize + 'px';
+      box.innerHTML = '<div class="drag-strip"></div>' +
+        '<div class="num-title" contenteditable="true">' + song._num + '. ' + escapeHtml(song.title) + '</div>' +
+        '<div class="body" contenteditable="true">' + escapeHtml(tightenLyrics(song.lyrics)) + '</div>';
+      pageEl.appendChild(box);
+      const dragStrip = box.querySelector('.drag-strip');
+      const posState = { left, top };
+      makeDraggable(box, posState, dragStrip);
+    });
+
+    const pageNum = document.createElement('div');
+    pageNum.className = 'page-number';
+    pageNum.textContent = 'Page ' + (idx+1) + ' of ' + pages.length;
+    pageEl.appendChild(pageNum);
+
+    preview.appendChild(pageEl);
+  });
+
+  document.getElementById('sheetModalBackdrop').classList.add('open');
+}
+function closeSheetModal(){ document.getElementById('sheetModalBackdrop').classList.remove('open'); }
+
+// ---------------- Exports ----------------
+// All exports read the *live* preview — so any edits (moved/resized logos, retitled
+// text, tweaked lyrics) are included, and pages line up exactly with what's on screen.
+function exportPDF(){ window.print(); }
+
+function serializePreviewForExport(){
+  const clone = document.getElementById('songsheetPreview').cloneNode(true);
+  clone.querySelectorAll('.resize-handle, .del-btn, .drag-strip').forEach(h => h.remove());
+  clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+  return clone;
+}
+
+function exportWord(){
+  if(mySheet.length === 0 || !document.querySelector('#songsheetPreview .a4-page')){ alert('Generate the songsheet first.'); return; }
+  // Word/OOXML has no concept of a freely-positioned canvas, so this export lays
+  // everything out top-to-bottom in reading order (title, then logos, then songs
+  // in numbered order) rather than preserving exact on-screen positions. For a
+  // pixel-exact copy of your layout, use Download PDF instead.
+  const bodyFont = document.getElementById('bodyFontSelect').value;
+  const titleFont = document.getElementById('titleFontSelect').value;
+  const titleText = document.getElementById('sheetTitle').value.trim() || 'Songsheet';
+  let logosHtml = logos.map(l => `<img src="${l.data}" style="height:60px; margin:0 8px;">`).join('');
+  let songsHtml = mySheet.map(song =>
+    `<div style="margin-bottom:16px;"><div style="font-weight:bold; margin-bottom:4px;">${song._num}. ${escapeHtml(song.title)}</div>` +
+    `<div style="white-space:pre-wrap; font-size:12.5px; line-height:1.5;">${escapeHtml(tightenLyrics(song.lyrics))}</div></div>`
+  ).join('');
+  const styles = `body{font-family:${bodyFont}; margin:20mm;} .t{font-family:${titleFont}; font-size:${titleFontSize}px; font-weight:bold; text-align:center; margin:10px 0 20px;} .bh{text-align:center; font-family:'David Libre',serif; margin-bottom:6px;} .logos{text-align:center; margin-bottom:14px;}`;
+  const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${styles}</style></head><body>` +
+    `<div class="bh">ב"ה</div><div class="logos">${logosHtml}</div><div class="t">${escapeHtml(titleText)}</div>${songsHtml}</body></html>`;
+  const converted = window.htmlDocx.asBlob(fullHtml);
+  saveAs(converted, (titleText || 'songsheet') + '.docx');
+}
+
+function exportWebpage(){
+  if(mySheet.length === 0 || !document.querySelector('#songsheetPreview .a4-page')){ alert('Generate the songsheet first.'); return; }
+  const clone = serializePreviewForExport();
+  const sizeMM = currentPageSizeMM();
+  const styles = `
+    body{margin:0; padding:24px 0; background:#e9e2cc;}
+    .a4-page{background:#fff; width:${sizeMM.w}mm; height:${sizeMM.h}mm; margin:0 auto 24px; box-sizing:border-box; box-shadow:0 4px 18px rgba(0,0,0,0.2); position:relative; overflow:hidden;}
+    .canvas-el{position:absolute;}
+    .canvas-el.logo-box img{width:100%; height:100%; object-fit:contain; display:block;}
+    .canvas-el.title-box{font-weight:bold; text-align:center;}
+    .canvas-el.bh-box{text-align:center;}
+    .song-box{position:absolute;}
+    .song-box .num-title{font-weight:bold; margin-bottom:4px;}
+    .song-box .body{white-space:pre-wrap; font-size:13px; line-height:1.5;}
+    .page-number{position:absolute; bottom:8mm; right:12mm; font-size:11px; color:#999;}
+    @media print{
+      body{background:#fff; padding:0;}
+      .a4-page{box-shadow:none; margin:0; page-break-after:always;}
+      @page{ size:${sizeMM.w}mm ${sizeMM.h}mm; margin:0; }
+    }
+  `;
+  const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(document.getElementById('sheetTitle').value.trim() || 'Songsheet')}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Assistant:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&family=David+Libre:wght@400;500;700&family=Rubik:wght@400;500;700&family=Merriweather:wght@400;700&family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
+  <style>${styles}</style></head><body>${clone.outerHTML}</body></html>`;
+  const blob = new Blob([fullHtml], {type:'text/html'});
+  saveAs(blob, (document.getElementById('sheetTitle').value.trim() || 'songsheet') + '.html');
+}
+
+// ---------------- Init ----------------
+renderResults();
+renderSheetList();
+</script>
+</body>
+</html>
